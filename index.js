@@ -267,6 +267,7 @@ class ReadableState {
     this.byteLength = byteLengthReadable || byteLength || defaultByteLength
     this.map = mapReadable || map
     this.pipeTo = null
+    this.didRead = false
     this.afterRead = afterRead.bind(this)
     this.afterUpdateNextTick = updateReadNT.bind(this)
   }
@@ -338,6 +339,8 @@ class ReadableState {
     if (this.buffered === 0) {
       this.stream._duplexState &= READ_NOT_QUEUED
     }
+
+    this.didRead = true
 
     return data
   }
@@ -745,6 +748,14 @@ class Stream extends EventEmitter {
     return (this._duplexState & DESTROY_STATUS) !== 0
   }
 
+  get closed() {
+    return (this._duplexState & DESTROYED) !== 0
+  }
+
+  get errored() {
+    return getStreamError(this)
+  }
+
   destroy(err) {
     if ((this._duplexState & DESTROY_STATUS) === 0) {
       if (!err) err = StreamError.STREAM_DESTROYED()
@@ -818,6 +829,14 @@ class Readable extends Stream {
 
   _read(cb) {
     cb(null)
+  }
+
+  get readableEnded() {
+    return (this._duplexState & READ_DONE) !== 0
+  }
+
+  get readableDidRead() {
+    return this._readableState.didRead
   }
 
   pipe(dest, cb) {
@@ -986,6 +1005,14 @@ class Writable extends Stream {
     }
   }
 
+  get writableEnded() {
+    return (this._duplexState & (WRITE_FINISHING | WRITE_DONE)) !== 0
+  }
+
+  get writableFinished() {
+    return (this._duplexState & WRITE_DONE) !== 0
+  }
+
   cork() {
     this._duplexState |= WRITE_CORKED
   }
@@ -1050,6 +1077,14 @@ class Duplex extends Readable {
       if (opts.write) this._write = opts.write
       if (opts.final) this._final = opts.final
     }
+  }
+
+  get writableEnded() {
+    return (this._duplexState & (WRITE_FINISHING | WRITE_DONE)) !== 0
+  }
+
+  get writableFinished() {
+    return (this._duplexState & WRITE_DONE) !== 0
   }
 
   cork() {
