@@ -434,3 +434,30 @@ test('is disturbed after immediate destroy', function (t) {
 function nextImmediate() {
   return new Promise((resolve) => setImmediate(resolve))
 }
+
+test('readableEnded is true once end has been emitted', async function (t) {
+  const r = new Readable()
+
+  r.push('a')
+  r.push(null)
+
+  t.is(r.readableEnded, false)
+
+  r.resume()
+
+  await new Promise((resolve) => r.once('end', resolve))
+
+  t.is(r.readableEnded, true)
+})
+
+test('readableDidRead is true once data has been read', async function (t) {
+  const r = new Readable()
+
+  r.push('a')
+
+  t.is(r.readableDidRead, false)
+
+  await new Promise((resolve) => r.once('data', resolve))
+
+  t.is(r.readableDidRead, true)
+})

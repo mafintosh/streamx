@@ -266,6 +266,22 @@ Boolean property indicating whether or not this stream has been destroyed.
 
 Returns `true` if the stream is an active streamx readable stream. Returns `undefined` if not.
 
+#### `rs.readableEnded`
+
+Boolean property indicating whether or not `end` has been emitted.
+
+#### `rs.readableDidRead`
+
+Boolean property indicating whether or not any data has been read from the stream.
+
+#### `rs.closed`
+
+Boolean property indicating whether or not the stream has fully closed. Same as `rs.destroyed`, provided for compatibility with Node.js streams.
+
+#### `rs.errored`
+
+The error the stream was destroyed with, or `null`.
+
 #### `bool = Readable.isBackpressured(rs)`
 
 Static method to check if a readable stream is currently under backpressure.
@@ -411,6 +427,22 @@ Boolean property indicating whether or not this stream has been destroyed.
 #### `ws.writable`
 
 Returns `true` if the stream is an active streamx writable stream. Returns `undefined` if not.
+
+#### `ws.writableEnded`
+
+Boolean property indicating whether or not `ws.end()` has been called.
+
+#### `ws.writableFinished`
+
+Boolean property indicating whether or not `finish` has been emitted.
+
+#### `ws.closed`
+
+Boolean property indicating whether or not the stream has fully closed. Same as `ws.destroyed`, provided for compatibility with Node.js streams.
+
+#### `ws.errored`
+
+The error the stream was destroyed with, or `null`.
 
 #### `bool = Writable.isBackpressured(ws)`
 

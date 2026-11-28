@@ -51,6 +51,8 @@ interface Stream<M extends StreamEvents = StreamEvents> extends EventEmitter<M> 
   readonly writable: boolean
   readonly destroyed: boolean
   readonly destroying: boolean
+  readonly closed: boolean
+  readonly errored: Error | null
 
   destroy(err?: Error | null): void
 }
@@ -77,6 +79,9 @@ interface Writable<M extends WritableEvents = WritableEvents> extends Stream<M> 
   _write(data: unknown, cb: StreamCallback): void
   _writev(batch: unknown[], cb: StreamCallback): void
   _final(cb: StreamCallback): void
+
+  readonly writableEnded: boolean
+  readonly writableFinished: boolean
 
   write(data: unknown): boolean
 
@@ -111,6 +116,9 @@ interface ReadableOptions<S extends Readable = Readable> extends StreamOptions<S
 interface Readable<M extends ReadableEvents = ReadableEvents>
   extends Stream<M>, AsyncIterable<unknown> {
   _read(cb: StreamCallback): void
+
+  readonly readableEnded: boolean
+  readonly readableDidRead: boolean
 
   push(data: unknown | null): boolean
   unshift(data: unknown | null): void

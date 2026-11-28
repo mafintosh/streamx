@@ -346,3 +346,21 @@ test('can cork and uncork the stream', async function (t) {
 function eventFlush() {
   return new Promise((resolve) => setImmediate(resolve))
 }
+
+test('writableEnded is true once end is called and writableFinished once finished', async function (t) {
+  for (const ws of [new Writable(), new Duplex()]) {
+    t.is(ws.writableEnded, false)
+    t.is(ws.writableFinished, false)
+
+    ws.end()
+
+    t.is(ws.writableEnded, true)
+    t.is(ws.writableFinished, false)
+
+    await new Promise((resolve) => ws.once('finish', resolve))
+
+    t.is(ws.writableFinished, true)
+
+    ws.destroy()
+  }
+})
