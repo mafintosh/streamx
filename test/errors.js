@@ -1,5 +1,5 @@
 const test = require('brittle')
-const StreamError = require('../lib/errors')
+const StreamError = require('streamx/errors')
 
 test('can make errors', function (t) {
   {
@@ -41,4 +41,13 @@ test('can make errors', function (t) {
     t.is(err.message, 'Pipeline requires at least 2 streams')
     t.ok(StreamError.isBadArgument(err))
   }
+})
+
+test('errors can be imported from ESM', async function (t) {
+  const { default: ImportedStreamError } = await import('streamx/errors')
+  const err = ImportedStreamError.ABORTED()
+
+  t.is(ImportedStreamError, StreamError)
+  t.ok(err instanceof StreamError)
+  t.ok(StreamError.isAborted(err))
 })
