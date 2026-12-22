@@ -459,7 +459,7 @@ Per default the transform function just remits the incoming data making it act a
 
 ## Pipeline
 
-`pipeline` allows to stream form a readable through a set of duplex streams to a writable entry.
+`pipeline` connects a readable stream to a writable stream through zero or more duplex streams.
 
 ```js
 const { pipeline, Readable, Transform, Writable } = require('streamx')
@@ -476,7 +476,7 @@ const lastStream = pipeline(
       console.log(data)
       cb()
     }
-  })
+  }),
   error => {
     // Callback once write has finished
   }
