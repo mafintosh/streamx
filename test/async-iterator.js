@@ -179,3 +179,80 @@ test('from async iterator and to async iterator', async function (t) {
 
   t.alike(expected, ['a', 'b'])
 })
+
+function iteratorWithoutReturn() {
+  return {
+    [Symbol.asyncIterator]() {
+      return this
+    },
+    next() {
+      return Promise.resolve({ value: 'a', done: false })
+    }
+  }
+}
+
+test('break from async iterator without return', async function (t) {
+  const stream = Readable.from(iteratorWithoutReturn())
+
+  for await (const data of stream) {
+    t.is(data, 'a')
+    break
+  }
+
+  t.ok(stream.destroyed)
+})
+
+test('destroy async iterator without return preserves error and closes', async function (t) {
+  const stream = Readable.from(iteratorWithoutReturn())
+  const error = new Error('stop')
+  let emittedError
+  stream.on('error', (err) => {
+    emittedError = err
+  })
+  const closed = new Promise((resolve) => stream.once('close', resolve))
+
+  stream.destroy(error)
+  await closed
+
+  t.is(emittedError, error)
+  t.is(getStreamError(stream), error)
+})
+
+test('break waits for async iterator cleanup', async function (t) {
+  let finishCleanup
+  let startedCleanup
+  const started = new Promise((resolve) => {
+    startedCleanup = resolve
+  })
+  const stream = Readable.from({
+    [Symbol.asyncIterator]() {
+      return this
+    },
+    next() {
+      return Promise.resolve({ value: 'a', done: false })
+    },
+    return() {
+      startedCleanup()
+      return new Promise((resolve) => {
+        finishCleanup = resolve
+      })
+    }
+  })
+  let closed = false
+  stream.once('close', () => {
+    closed = true
+  })
+  const consuming = (async () => {
+    for await (const data of stream) {
+      t.is(data, 'a')
+      break
+    }
+  })()
+
+  await started
+  await new Promise((resolve) => setImmediate(resolve))
+  t.absent(closed)
+  finishCleanup({ done: true })
+  await consuming
+  t.ok(closed)
+})

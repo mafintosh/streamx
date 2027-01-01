@@ -862,7 +862,7 @@ class Readable extends Stream {
         ite.next().then(push).then(cb.bind(null, null)).catch(cb)
       },
       predestroy() {
-        destroy = ite.return()
+        destroy = ite.return?.()
       },
       destroy(cb) {
         if (!destroy) return cb(null)
