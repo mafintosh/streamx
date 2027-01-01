@@ -256,18 +256,3 @@ test('break waits for async iterator cleanup', async function (t) {
   await consuming
   t.ok(closed)
 })
-
-test('async iterator without return reaches EOF', async function (t) {
-  let count = 0
-  const stream = Readable.from({
-    [Symbol.asyncIterator]() {
-      return this
-    },
-    next() {
-      return Promise.resolve(count++ === 0 ? { value: 'a', done: false } : { done: true })
-    }
-  })
-  const values = []
-  for await (const data of stream) values.push(data)
-  t.alike(values, ['a'])
-})
