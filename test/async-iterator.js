@@ -180,15 +180,19 @@ test('from async iterator and to async iterator', async function (t) {
   t.alike(expected, ['a', 'b'])
 })
 
-test('break from async iterator without return', async function (t) {
-  const stream = Readable.from({
+function iteratorWithoutReturn() {
+  return {
     [Symbol.asyncIterator]() {
       return this
     },
     next() {
       return Promise.resolve({ value: 'a', done: false })
     }
-  })
+  }
+}
+
+test('break from async iterator without return', async function (t) {
+  const stream = Readable.from(iteratorWithoutReturn())
 
   for await (const data of stream) {
     t.is(data, 'a')
@@ -199,14 +203,7 @@ test('break from async iterator without return', async function (t) {
 })
 
 test('destroy async iterator without return preserves error and closes', async function (t) {
-  const stream = Readable.from({
-    [Symbol.asyncIterator]() {
-      return this
-    },
-    next() {
-      return Promise.resolve({ value: 'a', done: false })
-    }
-  })
+  const stream = Readable.from(iteratorWithoutReturn())
   const error = new Error('stop')
   let emittedError
   stream.on('error', (err) => {
